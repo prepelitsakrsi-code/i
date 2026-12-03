@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>МинусОк — минусовки песен</title>
+
+  <style>
+    :root {
+      --bg: #17191d;
+      --panel: #22252a;
+      --panel-light: #2b2f35;
+      --text: #f0f1f3;
+      --muted: #a1a6ae;
+      --accent: #b8bdc5;
+      --border: #383c43;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, sans-serif;
+    }
+
+    header {
+      background: #202328;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 22px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+    }
+
+    .logo {
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .logo span {
+      color: var(--accent);
+    }
+
+    nav {
+      display: flex;
+      gap: 22px;
+    }
+
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 14px;
+    }
+
+    nav a:hover {
+      color: var(--text);
+    }
+
+    .hero {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 58px 20px 38px;
+    }
+
+    .hero h1 {
+      margin: 0 0 12px;
+      font-size: clamp(32px, 5vw, 52px);
+      letter-spacing: -1.5px;
+    }
+
+    .hero p {
+      max-width: 580px;
+      margin: 0;
+      color: var(--muted);
+      line-height: 1.6;
+    }
+
+    main {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+    }
+
+    .toolbar {
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    input,
+    select {
+      width: 100%;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      background: var(--panel);
+      color: var(--text);
+      font-size: 15px;
+    }
+
+    input:focus,
+    select:focus {
+      border-color: #8d939c;
+    }
+
+    .catalog-heading {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 26px 0 16px;
+    }
+
+    .catalog-heading h2 {
+      margin: 0;
+      font-size: 22px;
+    }
+
+    #resultCount {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .track-list {
+      display: grid;
+      gap: 12px;
+    }
+
+    .track-card {
+      display: grid;
+      grid-template-columns: 54px 1fr auto;
+      align-items: center;
+      gap: 16px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      background: var(--panel);
+      transition: background 0.2s, transform 0.2s;
+    }
+
+    .track-card:hover {
+      background: var(--panel-light);
+      transform: translateY(-1px);
+    }
+
+    .track-icon {
+      width: 54px;
+      height: 54px;
+      display: grid;
+      place-items: center;
+      border-radius: 12px;
+      background: #3a3e45;
+      color: #e4e6e9;
+      font-size: 22px;
+    }
+
+    .track-info h3 {
+      margin: 0 0 6px;
+      font-size: 17px;
+    }
+
+    .track-meta {
+      color: var(--muted);
+      font-size: 13px;
+    }
+
+    .track-meta span {
+      margin-right: 12px;
+    }
+
+    audio {
+      display: block;
+      width: min(100%, 420px);
+      height: 36px;
+      margin-top: 12px;
+      filter: grayscale(1);
+    }
+
+    .track-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .download-btn {
+      display: inline-block;
+      padding: 11px 15px;
+      border-radius: 9px;
+      background: #d4d7dc;
+      color: #191b1f;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 0.2s;
+    }
+
+    .download-btn:hover {
+      background: #fff;
+    }
+
+    .empty-state {
+      display: none;
+      padding: 40px 20px;
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 22px 20px;
+      color: var(--muted);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    @media (max-width: 650px) {
+      .header-inner {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+
+      nav {
+        gap: 16px;
+      }
+
+      .toolbar {
+        grid-template-columns: 1fr;
+      }
+
+      .track-card {
+        grid-template-columns: 44px 1fr;
+        gap: 12px;
+      }
+
+      .track-icon {
+        width: 44px;
+        height: 44px;
+      }
+
+      .track-actions {
+        grid-column: 2;
+      }
+
+      .download-btn {
+        padding: 10px 13px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="logo">Минус<span>Ок</span></div>
+      <nav>
+        <a href="#catalog">Каталог</a>
+        <a href="#about">О сайте</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero">
+    <h1>Минусовки для твоего выступления</h1>
+    <p>
+      Ищи нужный трек, слушай фрагмент и скачивай минусовку.
+      Каталог можно пополнять собственными аудиофайлами.
+    </p>
+  </section>
+
+  <main>
+    <section id="catalog">
+      <div class="toolbar">
+        <input
+          id="searchInput"
+          type="search"
+          placeholder="Поиск по названию, исполнителю или жанру..."
+          aria-label="Поиск минусовок"
+        />
+
+        <select id="genreFilter" aria-label="Фильтр по жанру">
+          <option value="">Все жанры</option>
+          <option value="Поп">Поп</option>
+          <option value="Рэп">Рэп</option>
+          <option value="хип-хоп">хип-хоп</option>
+          <option value="Народная">Народная</option>
+        </select>
+      </div>
+
+      <div class="catalog-heading">
+        <h2>Каталог минусовок</h2>
+        <span id="resultCount"></span>
+      </div>
+
+      <div class="track-list" id="trackList"></div>
+      <div class="empty-state" id="emptyState">
+        Ничего не найдено. Попробуйте изменить запрос или выбрать другой жанр.
+      </div>
+    </section>
+  </main>
+
+  <footer id="about">
+    МинусОк · Разработано Препелица Матвеем Сергеевичем студентом РКСИ.
+  </footer>
+
+  <script>
+    const tracks = [
+      {
+        title: "Матушка земля",
+        artist: "Татьяна Куртукова",
+        genre: "Поп",
+        duration: "3:08",
+        file: "Матушка Земля.mp3"
+      },
+      {
+        title: "Как по горкам по горам",
+        artist: "Хор Пятницкого",
+        genre: "Народная",
+        duration: "3:27",
+        file: "Как по горкам по горам.mp3"
+      },
+      {
+         title: " COMЁ N GO",
+        artist: "Рэп",
+        genre: "Рэп",
+        duration: "2:56",
+        file: "COMЁ N GO.mp3"
+      },
+      {
+         title: "Ды-Ды-Дым",
+        artist: "Каста",
+        genre: "Рэп",
+        duration: "3:41",
+        file: "Ды-Ды-Дым.mp3"
+      },
+       {
+         title: "Русская Дорога",
+        artist: "Татьяна Куртукова",
+        genre: "Народная",
+        duration: "2:53",
+        file: "Русская Дорога.mp3"
+      },
+     {
+         title: "Желаю",
+        artist: "Елене Ваенга",
+        genre: "Народная",
+        duration: "1:57",
+        file: "Желаю.mp3"
+      },
+       {
+         title: "ОЙСЯ ТЫ ОЙСЯ",
+        artist: "Народная",
+        genre: "Народная",
+        duration: "3:33",
+        file: "МИНУС - ОЙСЯ ТЫ ОЙСЯ.mp3"
+      }
+    ];
+
+    const trackList = document.getElementById("trackList");
+    const searchInput = document.getElementById("searchInput");
+    const genreFilter = document.getElementById("genreFilter");
+    const resultCount = document.getElementById("resultCount");
+    const emptyState = document.getElementById("emptyState");
+
+    function renderTracks() {
+      const query = searchInput.value.trim().toLowerCase();
+      const selectedGenre = genreFilter.value;
+
+      const filteredTracks = tracks.filter((track) => {
+        const searchableText =
+          `${track.title} ${track.artist} ${track.genre}`.toLowerCase();
+
+        const matchesSearch = searchableText.includes(query);
+        const matchesGenre = !selectedGenre || track.genre === selectedGenre;
+
+        return matchesSearch && matchesGenre;
+      });
+
+      trackList.innerHTML = filteredTracks.map((track) => `
+        <article class="track-card">
+          <div class="track-icon" aria-hidden="true">♫</div>
+
+          <div class="track-info">
+            <h3>${track.title}</h3>
+            <div class="track-meta">
+              <span>${track.artist}</span>
+              <span>${track.genre}</span>
+              <span>${track.duration}</span>
+            </div>
+            <audio controls preload="none" src="${track.file}">
+              Ваш браузер не поддерживает аудиоплеер.
+            </audio>
+          </div>
+
+          <div class="track-actions">
+            <a class="download-btn" href="${track.file}" download>
+              ↓ Скачать
+            </a>
+          </div>
+        </article>
+      `).join("");
+
+      resultCount.textContent = `Найдено: ${filteredTracks.length}`;
+      emptyState.style.display = filteredTracks.length ? "none" : "block";
+    }
+
+    searchInput.addEventListener("input", renderTracks);
+    genreFilter.addEventListener("change", renderTracks);
+
+    renderTracks();
+  </script>
+</body>
+</html>
